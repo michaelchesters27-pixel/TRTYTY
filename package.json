@@ -1,0 +1,14 @@
+{
+  "name": "xauusd-ob-fvg-sweep-auto-engine",
+  "version": "1.0.0",
+  "private": true,
+  "description": "XAUUSD OB/FVG Sweep Auto Engine V1 - Netlify/Supabase/MT5 bridge auto trading bot.",
+  "scripts": {
+    "build": "echo 'Static build ready'",
+    "check": "node --check netlify/functions/shared/obFvgEngine.js && node --check netlify/functions/scan.js && node --check netlify/functions/status.js && node --check netlify/functions/settings.js && node --check netlify/functions/history.js && node --check netlify/functions/dashboard-data.js && node --check netlify/functions/mt5-poll.js && node --check netlify/functions/mt5-action.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {}
+}

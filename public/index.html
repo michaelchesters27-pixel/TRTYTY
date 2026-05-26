@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>XAUUSD OB/FVG Sweep Auto Engine</title>
+  <style>
+    :root{--bg:#071017;--panel:#0d1822;--panel2:#101f2b;--line:#1e3342;--text:#ecf7ff;--muted:#8da6b5;--green:#22c55e;--red:#ef4444;--amber:#f59e0b;--blue:#38bdf8;--purple:#a78bfa}
+    *{box-sizing:border-box} body{margin:0;background:radial-gradient(circle at top,#102436 0,#071017 45%,#05090d 100%);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif} .wrap{max-width:1250px;margin:0 auto;padding:22px} h1{margin:0 0 4px;font-size:28px} h2{font-size:17px;margin:0 0 12px}.sub{color:var(--muted);margin-bottom:18px}.grid{display:grid;gap:14px}.top{grid-template-columns:1.2fr .8fr}.cards{grid-template-columns:repeat(4,1fr)}.two{grid-template-columns:1fr 1fr}.card{background:rgba(13,24,34,.94);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 18px 45px rgba(0,0,0,.25)}.stat{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px}.label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}.value{font-size:22px;font-weight:800;margin-top:4px}.pill{display:inline-flex;align-items:center;border-radius:999px;padding:6px 10px;font-weight:800;font-size:12px;border:1px solid var(--line);background:#0b1720}.on{color:var(--green)}.off{color:var(--red)}.warn{color:var(--amber)}.blue{color:var(--blue)}.purple{color:var(--purple)}button,input,select{font:inherit}button{border:0;border-radius:12px;padding:11px 14px;color:#fff;background:#1f6feb;font-weight:800;cursor:pointer}button.secondary{background:#1c2d3a}button.danger{background:#b91c1c}button.good{background:#15803d}button:disabled{opacity:.5;cursor:not-allowed}.actions{display:flex;gap:10px;flex-wrap:wrap}.form{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.field label{display:block;font-size:12px;color:var(--muted);margin:0 0 5px}.field input,.field select{width:100%;background:#061019;border:1px solid var(--line);border-radius:12px;color:var(--text);padding:10px}.checks{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.check{display:flex;align-items:center;gap:8px;background:#08131c;border:1px solid var(--line);border-radius:12px;padding:9px;color:var(--muted)}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;border-bottom:1px solid var(--line);padding:9px 7px;vertical-align:top}th{color:var(--muted);font-size:12px}.small{font-size:12px;color:var(--muted)}.msg{padding:10px 12px;border-radius:12px;background:#07131c;border:1px solid var(--line);color:var(--muted);margin-top:10px;white-space:pre-wrap}.statusBig{font-size:16px;font-weight:900}.tradeBox{border:1px solid var(--line);background:#07131c;border-radius:14px;padding:13px;margin-top:10px}.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}.num{background:#0d1b26;border:1px solid var(--line);border-radius:12px;padding:9px}.num b{display:block;font-size:15px;margin-top:3px}.footer{color:var(--muted);font-size:12px;text-align:center;margin-top:20px}.hide{display:none}@media(max-width:900px){.top,.two,.cards,.form{grid-template-columns:1fr}.checks{grid-template-columns:1fr}.nums{grid-template-columns:1fr 1fr}.wrap{padding:14px}h1{font-size:23px}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h1>XAUUSD OB/FVG Sweep Auto Engine</h1>
+  <div class="sub">Separate MT5 auto-trading bot · H4/H1 bias · liquidity sweep · displacement · fresh FVG · order block · pending stop entries only.</div>
+
+  <div class="grid top">
+    <div class="card">
+      <h2>Live Control</h2>
+      <div class="grid cards">
+        <div class="stat"><div class="label">Bot</div><div id="botState" class="value">—</div></div>
+        <div class="stat"><div class="label">Auto Trading</div><div id="autoState" class="value">—</div></div>
+        <div class="stat"><div class="label">Test Mode</div><div id="testState" class="value">—</div></div>
+        <div class="stat"><div class="label">Local Time</div><div id="localTime" class="value">—</div></div>
+      </div>
+      <div class="actions" style="margin-top:14px">
+        <button id="toggleBot" class="secondary">Toggle Bot</button>
+        <button id="toggleAuto" class="good">Toggle Auto Trading</button>
+        <button id="toggleTest" class="secondary">Toggle Test Mode</button>
+        <button id="scanBtn">Run Scan Now</button>
+        <button id="refreshBtn" class="secondary">Refresh</button>
+      </div>
+      <div id="msg" class="msg">Loading...</div>
+      <div id="latestIdea" class="tradeBox">No latest idea yet.</div>
+    </div>
+
+    <div class="card">
+      <h2>Performance / Learning</h2>
+      <div class="grid cards">
+        <div class="stat"><div class="label">Wins</div><div id="wins" class="value on">0</div></div>
+        <div class="stat"><div class="label">Losses</div><div id="losses" class="value off">0</div></div>
+        <div class="stat"><div class="label">Win Rate</div><div id="winRate" class="value blue">—</div></div>
+        <div class="stat"><div class="label">Expired</div><div id="expired" class="value warn">0</div></div>
+      </div>
+      <div class="msg" id="advisor">Learning needs more trade data.</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h2>Admin Settings</h2>
+    <div class="form">
+      <div class="field"><label>Data Symbol</label><input id="symbol" value="XAU/USD"></div>
+      <div class="field"><label>MT5 Symbol</label><input id="mt5_symbol" value="XAUUSD"></div>
+      <div class="field"><label>Magic Number</label><input id="magic_number" type="number" value="270528"></div>
+      <div class="field"><label>Lot Size</label><input id="fixed_lot_size" type="number" min="0.01" step="0.01" value="0.01"></div>
+      <div class="field"><label>Max Lot Cap</label><input id="max_lot_cap" type="number" min="0.01" step="0.01" value="0.01"></div>
+      <div class="field"><label>Max Trades Per Day</label><input id="max_trades_per_day" type="number" min="0" max="50" step="1" value="1"></div>
+      <div class="field"><label>Pending Expiry Minutes</label><input id="pending_expiry_minutes" type="number" min="5" max="1440" step="5" value="120"></div>
+      <div class="field"><label>RR</label><select id="rr"><option>0.5</option><option>0.6</option><option>0.7</option><option selected>0.8</option><option>0.9</option><option>1.0</option><option>1.2</option><option>1.5</option></select></div>
+      <div class="field"><label>Sweep Mode</label><select id="sweep_mode"><option>AGGRESSIVE</option><option selected>NORMAL</option><option>STRICT</option></select></div>
+      <div class="field"><label>SL Buffer</label><select id="sl_buffer_mode"><option>OFF</option><option selected>NORMAL</option><option>WIDE</option></select></div>
+      <div class="field"><label>Cooldown Minutes</label><input id="cooldown_after_trade_minutes" type="number" min="0" max="1440" step="5" value="30"></div>
+      <div class="field"><label>Trading Window</label><select id="enforce_trading_window"><option value="false">Not enforced</option><option value="true">Enforced</option></select></div>
+      <div class="field"><label>Start Time</label><input id="scan_start_time" value="08:00"></div>
+      <div class="field"><label>Finish Time</label><input id="scan_end_time" value="17:00"></div>
+      <div class="field"><label>One Active Trade Only</label><select id="one_active_trade_only"><option value="true">ON</option><option value="false">OFF</option></select></div>
+    </div>
+    <div class="checks" style="margin-top:12px">
+      <label class="check"><input type="checkbox" id="sweep_previous_day" checked> Previous day high/low sweeps</label>
+      <label class="check"><input type="checkbox" id="sweep_asian" checked> Asian high/low sweeps</label>
+      <label class="check"><input type="checkbox" id="sweep_london" checked> London high/low sweeps</label>
+      <label class="check"><input type="checkbox" id="sweep_recent_swing" checked> Recent swing high/low sweeps</label>
+    </div>
+    <div class="actions" style="margin-top:14px"><button id="saveBtn">Save Settings</button></div>
+  </div>
+
+  <div class="grid two" style="margin-top:14px">
+    <div class="card"><h2>Recent Ideas</h2><div style="overflow:auto"><table><thead><tr><th>Time</th><th>Dir</th><th>Entry</th><th>SL</th><th>TP</th><th>Sweep</th><th>Status</th></tr></thead><tbody id="ideasRows"></tbody></table></div></div>
+    <div class="card"><h2>MT5 Bridge Queue</h2><div style="overflow:auto"><table><thead><tr><th>Time</th><th>Side</th><th>Entry</th><th>SL</th><th>TP</th><th>Lot</th><th>Status</th><th>Ticket/Error</th></tr></thead><tbody id="bridgeRows"></tbody></table></div></div>
+  </div>
+
+  <div class="footer">OB/FVG Sweep Auto Engine V1 · Test Mode first · Pending BUY STOP / SELL STOP only · No market entries.</div>
+</div>
+<script>
+const $ = (id)=>document.getElementById(id);
+let current = null;
+async function api(path, opts={}){ const r = await fetch(path, opts); const t = await r.text(); let j; try{j=JSON.parse(t)}catch{throw new Error(t||r.statusText)} if(!r.ok||j.ok===false) throw new Error(j.error||j.reason||r.statusText); return j; }
+function yn(v){ return v ? '<span class="on">ON</span>' : '<span class="off">OFF</span>'; }
+function pill(v){ const s=String(v||'').toUpperCase(); let c=s.includes('WIN')||s.includes('WON')?'on':s.includes('LOSS')||s.includes('LOST')||s.includes('ERROR')||s.includes('REJECT')?'off':s.includes('EXPIRE')?'warn':'blue'; return `<span class="pill ${c}">${v||'—'}</span>`; }
+function fmt(n){ if(n===null||n===undefined||n==='') return '—'; const x=Number(n); return Number.isFinite(x)?x.toFixed(2):n; }
+function setVal(id,v){ const el=$(id); if(!el) return; if(el.type==='checkbox') el.checked=!!v; else if(el.tagName==='SELECT' && typeof v==='boolean') el.value=String(v); else el.value=v ?? ''; }
+function getSettingsPayload(){ return {
+  symbol:$('symbol').value.trim(), mt5_symbol:$('mt5_symbol').value.trim(), magic_number:Number($('magic_number').value),
+  fixed_lot_size:Number($('fixed_lot_size').value), max_lot_cap:Number($('max_lot_cap').value), max_trades_per_day:Number($('max_trades_per_day').value),
+  pending_expiry_minutes:Number($('pending_expiry_minutes').value), rr:Number($('rr').value), sweep_mode:$('sweep_mode').value, sl_buffer_mode:$('sl_buffer_mode').value,
+  cooldown_after_trade_minutes:Number($('cooldown_after_trade_minutes').value), enforce_trading_window:$('enforce_trading_window').value==='true',
+  scan_start_time:$('scan_start_time').value, scan_end_time:$('scan_end_time').value, one_active_trade_only:$('one_active_trade_only').value==='true',
+  sweep_previous_day:$('sweep_previous_day').checked, sweep_asian:$('sweep_asian').checked, sweep_london:$('sweep_london').checked, sweep_recent_swing:$('sweep_recent_swing').checked
+}; }
+async function saveSettings(extra={}){ const payload={...getSettingsPayload(),...extra}; return api('/api/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}); }
+function renderLatest(idea){ if(!idea){ $('latestIdea').innerHTML='<span class="small">No latest idea yet.</span>'; return; } $('latestIdea').innerHTML=`<div class="statusBig">Latest Idea: ${pill(idea.status)} ${idea.direction||''}</div><div class="nums"><div class="num"><span class="small">Entry</span><b>${fmt(idea.entry)}</b></div><div class="num"><span class="small">SL</span><b>${fmt(idea.stop_loss)}</b></div><div class="num"><span class="small">TP</span><b>${fmt(idea.take_profit)}</b></div><div class="num"><span class="small">Lot</span><b>${fmt(idea.lot_size)}</b></div></div><div class="small" style="margin-top:8px">Sweep: ${idea.sweep_mode||''} / ${idea.sweep_source||''} · Buffer: ${idea.sl_buffer_mode||''} · Quality: ${idea.setup_quality||0}/100</div>`; }
+function renderTables(ideas, bridge){ $('ideasRows').innerHTML = (ideas||[]).map(i=>`<tr><td>${i.local_time||''}</td><td>${i.direction||''}</td><td>${fmt(i.entry)}</td><td>${fmt(i.stop_loss)}</td><td>${fmt(i.take_profit)}</td><td>${i.sweep_source||''}</td><td>${pill(i.outcome||i.status)}</td></tr>`).join('') || '<tr><td colspan="7">No ideas yet.</td></tr>'; $('bridgeRows').innerHTML = (bridge||[]).map(b=>`<tr><td>${(b.created_at||'').slice(11,19)}</td><td>${b.side||''}</td><td>${fmt(b.entry)}</td><td>${fmt(b.stop_loss)}</td><td>${fmt(b.take_profit)}</td><td>${fmt(b.lot_size)}</td><td>${pill(b.status)}</td><td>${b.ticket||b.error_message||''}</td></tr>`).join('') || '<tr><td colspan="8">No bridge rows yet.</td></tr>'; }
+async function load(){ try{ const s=await api('/api/status'); const d=await api('/api/dashboard-data'); current=s.settings; $('botState').innerHTML=yn(current.bot_enabled); $('autoState').innerHTML=yn(current.auto_trading_enabled); $('testState').innerHTML=current.test_mode?'<span class="warn">ON</span>':'<span class="on">OFF</span>'; $('localTime').textContent=s.local_time||'—'; Object.entries(current).forEach(([k,v])=>setVal(k,v)); $('wins').textContent=s.advisor?.wins ?? 0; $('losses').textContent=s.advisor?.losses ?? 0; $('expired').textContent=s.advisor?.expired ?? 0; $('winRate').textContent=s.advisor?.win_rate===null?'—':`${s.advisor.win_rate}%`; $('advisor').textContent=(s.advisor?.recommendations||[]).join('\n') || 'Learning needs more trade data.'; $('msg').textContent=`Latest scan: ${s.latest_scan?.state || 'none'} - ${s.latest_scan?.reason || ''}`; renderLatest(s.latest_idea); renderTables(s.recent_ideas,d.bridge); }catch(e){ $('msg').textContent='Error: '+e.message; } }
+$('toggleBot').onclick=async()=>{ await saveSettings({bot_enabled:!current.bot_enabled}); await load(); };
+$('toggleAuto').onclick=async()=>{ await saveSettings({auto_trading_enabled:!current.auto_trading_enabled}); await load(); };
+$('toggleTest').onclick=async()=>{ await saveSettings({test_mode:!current.test_mode}); await load(); };
+$('saveBtn').onclick=async()=>{ $('msg').textContent='Saving...'; await saveSettings(); await load(); };
+$('scanBtn').onclick=async()=>{ $('msg').textContent='Running scan...'; try{ const r=await api('/api/scan'); $('msg').textContent = r.trade_idea?.created ? `SETUP FOUND. ${r.trade_idea.bridge?.skipped ? r.trade_idea.bridge.reason : 'Sent to MT5 bridge.'}` : `${r.state}: ${r.reason}`; }catch(e){ $('msg').textContent='Scan error: '+e.message; } await load(); };
+$('refreshBtn').onclick=load;
+load(); setInterval(load,15000);
+</script>
+</body>
+</html>
